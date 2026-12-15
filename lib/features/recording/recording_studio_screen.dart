@@ -431,35 +431,20 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
           ],
         ),
         body: SafeArea(
-          child: Stack(
-            fit: StackFit.expand,
+          child: Column(
             children: [
-              // 1. Background: Camera Preview or Duolingo Light Canvas
-              if (isVideo) ...[
-                Positioned.fill(
-                  child: AspectRatio(
-                    aspectRatio: _cameraController!.value.aspectRatio,
-                    child: CameraPreview(_cameraController!),
-                  ),
-                ),
-                Positioned.fill(
-                  child: BodyLanguageHudOverlay(
-                    feedback: _liveFeedback,
-                    isFrontCamera: _cameraDescription?.lensDirection ==
-                        CameraLensDirection.front,
-                  ),
-                ),
-              ],
-
-              // 2. Foreground Overlays & Controls
+              // ===============================================================
+              // ZONE 1: RECORDING HEADER
+              // ===============================================================
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Column(
                   children: [
                     // Collapsible Brief Reminder
                     if (_showBriefSheet && challenge != null) ...[
                       DuoCard(
                         borderWidth: 2,
+                        padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -551,24 +536,15 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isVideo
-                            ? Colors.black.withValues(alpha: 0.65)
+                            ? Colors.white.withValues(alpha: 0.10)
                             : Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isVideo
-                              ? Colors.white.withValues(alpha: 0.2)
+                              ? Colors.white.withValues(alpha: 0.22)
                               : AppColors.border,
-                          width: 2,
+                          width: 1.5,
                         ),
-                        boxShadow: isVideo
-                            ? null
-                            : [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -628,80 +604,170 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),
 
-                    const Spacer(),
-
-                    // If Audio-only mode: Duolingo Coach Atmosphere
-                    if (!isVideo) ...[
-                      DuoMascotAvatar(
-                        size: 96,
-                        speechText: _stateData.isPaused
-                            ? 'Latihan dijeda! Tekan tombol play untuk lanjut.'
-                            : isOverTarget
-                                ? 'Target durasi tercapai! Boleh rangkum poinmu.'
-                                : 'Pitchy mendengarkanmu, bicaralah dengan santai!',
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        Formatters.formatSecondsToMinutesSeconds(
-                          _stateData.durationSeconds,
-                        ),
-                        style: TextStyle(
-                          color: isOverTarget
-                              ? AppColors.orange
-                              : AppColors.textPrimary,
-                          fontSize: 64,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1.5,
-                        ),
-                      ),
-                      if (isOverTarget)
-                        const Text(
-                          'Melebihi target durasi',
-                          style: TextStyle(
-                            color: AppColors.orangeDark,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+              // ===============================================================
+              // ZONE 2: CAMERA PREVIEW / AUDIO STAGE (Main Focus)
+              // ===============================================================
+              Expanded(
+                child: isVideo
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Container(
+                            color: Colors.black,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // Proper Portrait AspectRatio without stretching
+                                Builder(
+                                  builder: (context) {
+                                    final previewSize =
+                                        _cameraController!.value.previewSize;
+                                    final double w = previewSize?.height ?? 720;
+                                    final double h = previewSize?.width ?? 1280;
+                                    return ClipRect(
+                                      child: FittedBox(
+                                        fit: BoxFit.cover,
+                                        child: SizedBox(
+                                          width: w,
+                                          height: h,
+                                          child:
+                                              CameraPreview(_cameraController!),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                // Live AI Body Language HUD
+                                BodyLanguageHudOverlay(
+                                  feedback: _liveFeedback,
+                                  isFrontCamera:
+                                      _cameraDescription?.lensDirection ==
+                                          CameraLensDirection.front,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      const SizedBox(height: 20),
-                      AudioWaveformWidget(
-                        amplitude: _stateData.currentAmplitude,
-                        isRecording: _stateData.isRecording,
-                        isPaused: _stateData.isPaused,
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            DuoMascotAvatar(
+                              size: 88,
+                              speechText: _stateData.isPaused
+                                  ? 'Latihan dijeda! Tekan tombol play untuk lanjut.'
+                                  : isOverTarget
+                                      ? 'Target durasi tercapai! Boleh rangkum poinmu.'
+                                      : 'Pitchy mendengarkanmu, bicaralah dengan santai!',
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              Formatters.formatSecondsToMinutesSeconds(
+                                _stateData.durationSeconds,
+                              ),
+                              style: TextStyle(
+                                color: isOverTarget
+                                    ? AppColors.orange
+                                    : AppColors.textPrimary,
+                                fontSize: 58,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -1.5,
+                              ),
+                            ),
+                            if (isOverTarget)
+                              const Text(
+                                'Melebihi target durasi',
+                                style: TextStyle(
+                                  color: AppColors.orangeDark,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            const SizedBox(height: 18),
+                            AudioWaveformWidget(
+                              amplitude: _stateData.currentAmplitude,
+                              isRecording: _stateData.isRecording,
+                              isPaused: _stateData.isPaused,
+                            ),
+                          ],
+                        ),
                       ),
-                      const Spacer(),
+              ),
+
+              // ===============================================================
+              // ZONE 3: RECORDING CONTROL PANEL (Never overlaps Camera/HUD)
+              // ===============================================================
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Coaching Tip Pill (for Video mode, cleanly placed in Zone 3)
+                    if (isVideo) ...[
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _liveFeedback.personDetected &&
+                                  _liveFeedback.isPostureOpen &&
+                                  _liveFeedback.inStrikeZone
+                              ? AppColors.green
+                              : AppColors.orange,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const DuoMascotAvatar(size: 24, animate: false),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _liveFeedback.primaryAlert,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                     ],
 
-                    // Bottom Duolingo Tactile Control Bar
+                    // Control Bar
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
-                        vertical: 12,
+                        vertical: 10,
                       ),
                       decoration: BoxDecoration(
                         color: isVideo
-                            ? Colors.black.withValues(alpha: 0.75)
+                            ? Colors.white.withValues(alpha: 0.12)
                             : Colors.white,
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(28),
                         border: Border.all(
                           color: isVideo
-                              ? Colors.white.withValues(alpha: 0.2)
+                              ? Colors.white.withValues(alpha: 0.22)
                               : AppColors.border,
                           width: 2,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          // Pause / Resume Tactile Button
+                          // Pause / Resume
                           InkWell(
                             onTap: _togglePauseResume,
                             borderRadius: BorderRadius.circular(24),
@@ -732,12 +798,12 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                             ),
                           ),
 
-                          // Signature Duolingo 3D Red Stop Button
+                          // Signature 3D Red Stop Button
                           GestureDetector(
                             onTap: _stopRecording,
                             child: Container(
-                              width: 68,
-                              height: 68,
+                              width: 64,
+                              height: 64,
                               decoration: BoxDecoration(
                                 color: AppColors.red,
                                 shape: BoxShape.circle,
@@ -745,7 +811,7 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                                 boxShadow: const [
                                   BoxShadow(
                                     color: AppColors.redDark,
-                                    offset: Offset(0, 5),
+                                    offset: Offset(0, 4),
                                     blurRadius: 0,
                                   ),
                                 ],
@@ -753,7 +819,7 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                               child: const Center(
                                 child: Icon(
                                   Icons.stop_rounded,
-                                  size: 38,
+                                  size: 36,
                                   color: Colors.white,
                                 ),
                               ),
@@ -795,12 +861,12 @@ class _RecordingStudioScreenState extends ConsumerState<RecordingStudioScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 6),
                     Text(
                       'Tekan tombol merah jika sudah selesai pitching',
                       style: TextStyle(
                         color: isVideo ? Colors.white70 : AppColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

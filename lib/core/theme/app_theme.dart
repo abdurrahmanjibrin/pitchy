@@ -60,6 +60,46 @@ class AppColors {
   static const Color textSecondary = Color(0xFF777777);
   static const Color textMuted = Color(0xFFAFAFAF);
   static const Color divider = Color(0xFFE5E5E5);
+
+  // Selected State Tokens (Soft background, strong border, high-contrast text)
+  static const Color selectedChallengeBg = Color(0xFFF4E8FF);
+  static const Color selectedChallengeBorder = Color(0xFFA855F7);
+  static const Color selectedChallengeText = Color(0xFF4C1D75);
+
+  static const Color selectedFreeBg = Color(0xFFE5F4FF);
+  static const Color selectedFreeBorder = Color(0xFF159ED5);
+  static const Color selectedFreeText = Color(0xFF164E63);
+
+  static const Color selectedTimedBg = Color(0xFFFFF2DD);
+  static const Color selectedTimedBorder = Color(0xFFF59E0B);
+  static const Color selectedTimedText = Color(0xFF78350F);
+
+  static const Color selectedGeneralBg = Color(0xFFEAF8E5);
+  static const Color selectedGeneralBorder = Color(0xFF55B927);
+  static const Color selectedGeneralText = Color(0xFF245A16);
+
+  // Disabled State Tokens
+  static const Color disabledBg = Color(0xFFF0F0F0);
+  static const Color disabledBorder = Color(0xFFE0E0E0);
+  static const Color disabledText = Color(0xFFAFAFAF);
+}
+
+class AppTokens {
+  static const double radiusSm = 10.0;
+  static const double radiusMd = 14.0;
+  static const double radiusLg = 18.0;
+  static const double radiusXl = 24.0;
+
+  static const double spaceXs = 4.0;
+  static const double spaceSm = 8.0;
+  static const double spaceMd = 12.0;
+  static const double spaceLg = 16.0;
+  static const double spaceXl = 20.0;
+  static const double space2xl = 24.0;
+
+  static const double borderWidth = 2.0;
+  static const double shadowOffset = 3.5;
+  static const double buttonMinHeight = 48.0;
 }
 
 class AppTheme {

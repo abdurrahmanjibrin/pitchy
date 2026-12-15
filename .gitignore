@@ -52,3 +52,13 @@ app.*.map.json
 *.png
 dump.xml
 
+# Backend & Environment Secrets
+.env
+.env.local
+.env.*.local
+.neon
+**/node_modules/
+**/__pycache__/
+*.db
+*.sqlite3
+

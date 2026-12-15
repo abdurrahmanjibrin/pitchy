@@ -1,0 +1,189 @@
+================================================================================
+DOKUMENTASI LENGKAP & PROGRES PENGEMBANGAN APLIKASI PITCHY
+AI Presentation & Pitching Coach
+================================================================================
+
+1. APA ITU PITCHY?
+--------------------------------------------------------------------------------
+PITCHY adalah aplikasi mobile Android berbasis Flutter dan Artificial
+Intelligence (AI) yang dirancang sebagai pelatih presentasi dan pitching
+mandiri bagi mahasiswa, founder pemula, maupun siapa saja yang ingin melatih
+kemampuan berbicara di depan umum (public speaking).
+
+PITCHY tidak hanya merekam suara atau video, tetapi menganalisis performa
+pengguna secara menyeluruh berdasarkan 3 Pilar Penilaian (Three Pillars
+Scoring):
+  1) Delivery Score (Penyampaian Vokal: kecepatan bicara/WPM & kata pengisi)
+  2) Body Language Score (Bahasa Tubuh via Kamera AI On-Device)
+  3) Content Score (Kualitas Isi, Struktur Kalimat, & Kesesuaian Audiens via AI)
+
+Seluruh antarmuka aplikasi mengusung gaya desain "Duolingo-inspired" yang
+bersih, cerah, ceria, taktil 3D (tombol & kartu berbayang 3D yang bisa
+ditekan), serta ditemani maskot pelatih bernama "Pitchy".
+
+
+2. PENJELASAN DETAIL PER FITUR
+--------------------------------------------------------------------------------
+
+A. ONBOARDING & PERSONALISASI PENGGUNA
+- Carousel 3 langkah interaktif yang memperkenalkan fitur tantangan spontan,
+  kamera AI bahasa tubuh, dan evaluasi AI berbasis bukti.
+- Maskot Pitchy menyapa pengguna melalui balon dialog animasi.
+- Input nama panggilan pengguna yang disimpan secara lokal (SharedPreferences)
+  agar sapaan di dasbor terasa personal.
+
+B. DASBOR UTAMA (GAMIFIED PRACTICE HUB)
+- Menampilkan sapaan personal, indikator Streak Harian (api/flame), dan
+  energi/XP latihan.
+- Banner Tantangan Utama dengan tombol cepat: "MULAI LATIHAN" dan
+  "TANTANGAN CEPAT".
+- Kartu Ringkasan Statistik dinamis dari SQLite: Total Sesi, Rata-rata Skor,
+  dan Total Durasi Latihan.
+- Akses cepat ke 3 Mode Tantangan dan daftar sesi latihan terakhir.
+
+C. TIGA MODE TANTANGAN PITCHING (CHALLENGE MODE) + LATIHAN BEBAS
+1. Random Words Pitch:
+   Sistem mengacak 3–5 kata wajib yang harus disisipkan pengguna secara alami
+   dan bermakna ke dalam argumen pitching (bukan sekadar diulang).
+2. Random Theme Pitch:
+   Memberikan tema atau skenario masalah spontan secara acak dengan konteks
+   dan tujuan penyampaian yang jelas.
+3. Audience Scenario Pitch:
+   Menentukan profil audiens spesifik (misalnya: Investor Modal Ventura,
+   Dosen Penguji, Mahasiswa Baru, Pimpinan Kampus, Calon Konsumen) untuk
+   melatih adaptasi gaya bahasa, contoh kasus, dan ajakan (call to action).
+4. Latihan Bebas / Target Waktu:
+   Pengguna bebas menentukan judul, topik, durasi persiapan, dan target durasi
+   bicara tanpa batasan tantangan acak.
+
+D. PERSIAPAN & HITUNG MUNDUR (PREPARATION SCREEN)
+- Halaman brief tantangan menampilkan detail instruksi, profil audiens,
+  daftar kata wajib, serta tombol untuk mengacak ulang (reroll) tantangan.
+- Layar hitung mundur (countdown) animasi 3D sebelum rekaman dimulai, disertai
+  tips cepat dari maskot Pitchy.
+
+E. STUDIO REKAM (AUDIO & VIDEO AI CAMERA)
+Pengguna dapat memilih dua format rekaman saat setup:
+1. Format Video + AI Kamera (Rekomendasi):
+   - Menggunakan kamera depan perangkat dan Google ML Kit Pose Detection yang
+     berjalan 100% secara lokal (on-device) pada ~10 FPS untuk menjaga privasi
+     (frame video tidak pernah diunggah ke server).
+   - HUD "Strike Zone" Real-Time: Menampilkan kotak panduan area dada hingga
+     pinggang di layar kamera beserta titik deteksi pergelangan tangan.
+   - Menganalisis 4 parameter bahasa tubuh berdasarkan riset komunikasi:
+     a) Postur Ekspansif: Mendeteksi bahu terbuka & tegap vs membungkuk
+        (slouching) atau menyilangkan tangan di dada (postur defensif).
+     b) Gestur Tangan di Strike Zone: Menghitung persentase waktu tangan
+        berada di area persuasif (dada–pinggang) serta mendeteksi tangan
+        tersembunyi atau gerakan gugup terlalu cepat (jittery).
+     c) Kestabilan Kuda-kuda (Anchoring vs Pacing): Melacak pergeseran titik
+        tengah tubuh (Center of Gravity) untuk membedakan berdiri mantap
+        (spatial anchoring) vs mondar-mandir gelisah (nervous pacing).
+     d) Kontak Mata & Orientasi Kepala: Memantau sudut kepala (Yaw/Pitch)
+        untuk mendeteksi apakah pembicara sering menunduk membaca teks.
+   - Pill coaching maskot melayang di bagian bawah yang memberi umpan balik
+     langsung (hijau jika bagus, oranye jika perlu perbaikan).
+2. Format Audio Saja:
+   - Tampilan studio cerah dengan timer besar, maskot Pitchy yang bereaksi,
+     serta visualisasi gelombang suara (waveform) dinamis berbasis amplitudo
+     mikrofon.
+- Kontrol Studio: Tombol Jeda/Lanjut, Tombol Stop Merah 3D, dan panel pengingat
+  brief yang bisa dibuka-tutup saat merekam.
+
+F. PRATINJAU PASCA-REKAMAN (POST-RECORDING PREVIEW)
+- Menampilkan ringkasan durasi aktual, ukuran berkas audio (.m4a), dan
+  lencana skor AI Pose (jika mode video digunakan).
+- Pemutar audio tersemat (play, pause, seek slider) untuk mengecek hasil suara.
+- Pilihan untuk langsung menganalisis dengan AI Coach atau Rekam Ulang.
+
+G. PIPELINE PEMROSESAN AI (5 LANGKAH OTOMATIS)
+1. Validasi Audio Rekaman: Memeriksa integritas berkas suara lokal.
+2. Transkripsi Ucapan (Speech-to-Text):
+   Menggunakan Google Gemini API dengan model utama gemini-3.8-flash dan
+   mekanisme multi-model fallback otomatis (gemini-3.8-flash ->
+   gemini-2.5-flash -> gemini-2.0-flash -> gemini-1.5-flash). Transkripsi
+   dilakukan secara verbatim tanpa menghapus kata pengisi (filler words).
+   Tersedia juga tombol pintas 1-klik "GUNAKAN SIMULASI OFFLINE" jika
+   pengguna sedang tidak memiliki koneksi internet atau kuota API.
+3. Analisis Metrik Penyampaian (Lokal):
+   Menghitung Words Per Minute (WPM), total kata, jumlah kata pengisi,
+   persentase filler, dan Delivery Score secara matematis.
+4. Evaluasi Semantik & AI Coach:
+   Menilai kejelasan kalimat (Clarity), kelogisan alur (Coherence), relevansi
+   topik, kecocokan audiens (Audience Fit), serta memeriksa apakah kata wajib
+   benar-benar digunakan secara bermakna dengan kutipan bukti dari transkrip.
+   Jika API gagal/offline, sistem otomatis beralih ke Rule-Based Evaluator
+   lokal agar proses tidak pernah macet.
+5. Penyimpanan SQLite:
+   Menyimpan seluruh data sesi, metrik, evaluasi AI, dan evaluasi bahasa tubuh
+   ke database lokal SQLite.
+
+H. LAPORAN HASIL EVALUASI (ANALYSIS RESULT SCREEN)
+- Kartu Header Skor dengan badge 3 Pilar (Skor Total, Vokal, Pose, Konten AI)
+  serta pemutar audio rekaman.
+- Tab Navigasi Pill:
+  1) Penyampaian: Detail WPM (zona ideal 100–160 WPM) dan rincian frekuensi
+     kata pengisi yang terdeteksi.
+  2) Bahasa Tubuh (khusus mode video): Progress bar 4 dimensi, feedback per
+     dimensi beserta kutipan riset komunikasi, dan rekomendasi latihan gerak.
+  3) Evaluasi AI: Skor rubrik + alasan logis, daftar Kekuatan Utama, Area
+     Perbaikan, dan Saran Revisi kalimat agar lebih persuasif.
+  4) Kata Wajib (khusus mode Random Words): Status integrasi tiap kata wajib
+     beserta potongan kalimat bukti dari transkrip.
+  5) Transkrip: Teks lengkap hasil ucapan pengguna yang bisa disalin.
+
+I. RIWAYAT LATIHAN & GRAFIK PERKEMBANGAN (HISTORY & PROGRESS)
+- Riwayat Latihan: Daftar seluruh sesi tersimpan, filter berdasarkan mode/jenis
+  tantangan, buka ulang laporan lengkap, serta hapus sesi (swipe-to-delete
+  yang menghapus data SQLite sekaligus berkas audio).
+- Perkembangan (fl_chart): 3 grafik tren dari waktu ke waktu:
+  1) Tren Skor Keseluruhan (0–100)
+  2) Kecepatan Berbicara (WPM)
+  3) Persentase Kata Pengisi (% Filler)
+
+J. PROFIL & PENGATURAN
+- Edit nama panggilan pengguna.
+- Konfigurasi & Override Gemini API Key, lengkap dengan tombol "Uji Koneksi"
+  langsung ke server Google Gemini.
+- Sakelar Mode Simulasi Offline (Mock STT).
+- Informasi privasi penyimpanan lokal, tombol hapus seluruh data latihan, dan
+  tombol buka ulang onboarding.
+
+
+3. PROGRES DETAIL SAAT INI
+--------------------------------------------------------------------------------
+Status Proyek: SELESAI & SIAP UJI COBA / PRODUKSI MVP+
+
+Berikut rincian progres yang telah dicapai hingga saat ini:
+1. Arsitektur & Fitur Inti:
+   - Seluruh alur utama (Onboarding -> Dasbor -> Setup -> Brief/Countdown ->
+     Studio Rekam Audio/Video -> Pratinjau -> Pipeline AI -> Laporan Hasil ->
+     Riwayat -> Grafik Progres -> Profil) sudah selesai diimplementasikan dan
+     terhubung dengan SQLite serta Riverpod.
+2. Fitur Kamera AI Bahasa Tubuh:
+   - Integrasi Google ML Kit Pose Detection dan HUD Strike Zone real-time
+     sudah selesai, termasuk perbaikan kompatibilitas Android (Camera2,
+     MultiDex, dan penonaktifan R8 minification agar aplikasi tidak crash saat
+     dibuka di HP).
+3. Pembaruan Model AI:
+   - Endpoint Gemini API telah diperbarui dari gemini-2.5-flash ke
+     gemini-3.8-flash dengan fallback multi-model dan fallback rule-based
+     evaluator lokal.
+4. Perombakan Desain UI (Duolingo Style):
+   - Seluruh layar aplikasi telah dirombak menggunakan komponen kustom
+     (DuoButton, DuoCard, DuoProgressBar, DuoMascotAvatar, ScoreBadge).
+   - Bug UI terakhir (progress bar atas menciut, teks tombol keluar kotak/
+     overflow, efek hover, dan layout layar pemrosesan) sudah diperbaiki.
+5. Verifikasi Kualitas Kode:
+   - flutter analyze : 0 issues (bersih dari error dan warning).
+   - flutter test    : 10/10 unit & widget test lulus (100% Passed).
+6. Build & Distribusi:
+   - APK rilis terbaru sudah berhasil di-build:
+     * D:\PITCHY\pitchy.apk
+     * D:\PITCHY\pitchy-v1.1.0.apk
+     * D:\PITCHY\build\app\outputs\flutter-apk\app-release.apk
+7. Repository GitHub:
+   - Seluruh kode terbaru dan README.md sudah di-commit dan di-push ke:
+     https://github.com/abdurrahmanjibrin/pitchy (branch main).
+================================================================================
+

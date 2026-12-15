@@ -140,7 +140,9 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                       isSelected: _mode == 'challenge',
                       onTap: () => setState(() => _mode = 'challenge'),
                       icon: Icons.bolt_rounded,
-                      color: AppColors.purple,
+                      selectedBg: AppColors.selectedChallengeBg,
+                      selectedBorder: AppColors.selectedChallengeBorder,
+                      selectedText: AppColors.selectedChallengeText,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -150,7 +152,9 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                       isSelected: _mode == 'free',
                       onTap: () => setState(() => _mode = 'free'),
                       icon: Icons.mic_none_rounded,
-                      color: AppColors.blue,
+                      selectedBg: AppColors.selectedFreeBg,
+                      selectedBorder: AppColors.selectedFreeBorder,
+                      selectedText: AppColors.selectedFreeText,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -160,7 +164,9 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                       isSelected: _mode == 'timed',
                       onTap: () => setState(() => _mode = 'timed'),
                       icon: Icons.timer_outlined,
-                      color: AppColors.green,
+                      selectedBg: AppColors.selectedTimedBg,
+                      selectedBorder: AppColors.selectedTimedBorder,
+                      selectedText: AppColors.selectedTimedText,
                     ),
                   ),
                 ],
@@ -225,7 +231,9 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                         label: '$sec dtk',
                         isSelected: _preparationSeconds == sec,
                         onTap: () => setState(() => _preparationSeconds = sec),
-                        color: AppColors.blue,
+                        selectedBg: AppColors.selectedFreeBg,
+                        selectedBorder: AppColors.selectedFreeBorder,
+                        selectedText: AppColors.selectedFreeText,
                       ),
                     ),
                   );
@@ -255,7 +263,9 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                         isSelected: _targetDurationSeconds == sec,
                         onTap: () =>
                             setState(() => _targetDurationSeconds = sec),
-                        color: AppColors.green,
+                        selectedBg: AppColors.selectedGeneralBg,
+                        selectedBorder: AppColors.selectedGeneralBorder,
+                        selectedText: AppColors.selectedGeneralText,
                       ),
                     ),
                   );
@@ -343,31 +353,41 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
     required bool isSelected,
     required VoidCallback onTap,
     IconData? icon,
-    Color color = AppColors.green,
+    Color selectedBg = AppColors.selectedGeneralBg,
+    Color selectedBorder = AppColors.selectedGeneralBorder,
+    Color selectedText = AppColors.selectedGeneralText,
   }) {
     return DuoCard(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      backgroundColor: isSelected ? color.withValues(alpha: 0.12) : Colors.white,
-      borderColor: isSelected ? color : const Color(0xFFE5E5E5),
-      bottomBorderColor: isSelected ? color : const Color(0xFFE5E5E5),
+      isSelected: isSelected,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      backgroundColor: isSelected ? selectedBg : Colors.white,
+      borderColor: isSelected ? selectedBorder : const Color(0xFFE5E5E5),
+      bottomBorderColor: isSelected ? selectedBorder : const Color(0xFFE5E5E5),
       onTap: onTap,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(
               icon,
               size: 16,
-              color: isSelected ? color : AppColors.textSecondary,
+              color: isSelected ? selectedText : AppColors.textSecondary,
             ),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? color : AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected ? selectedText : AppColors.textPrimary,
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+                height: 1.15,
+              ),
             ),
           ),
         ],
@@ -383,10 +403,17 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
     required Color color,
   }) {
     final isSelected = _challengeType == type;
+    final Color bgColor = isSelected
+        ? Color.lerp(color, Colors.white, 0.88)!
+        : Colors.white;
+    final Color textColor = isSelected
+        ? Color.lerp(color, Colors.black, 0.35)!
+        : AppColors.textPrimary;
 
     return DuoCard(
+      isSelected: isSelected,
       padding: const EdgeInsets.all(14),
-      backgroundColor: isSelected ? color.withValues(alpha: 0.08) : Colors.white,
+      backgroundColor: bgColor,
       borderColor: isSelected ? color : const Color(0xFFE5E5E5),
       bottomBorderColor: isSelected ? color : const Color(0xFFE5E5E5),
       onTap: () => setState(() => _challengeType = type),
@@ -399,7 +426,7 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
             ),
-            child: Icon(icon, size: 24, color: color),
+            child: Icon(icon, size: 24, color: isSelected ? textColor : color),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -409,7 +436,7 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                 Text(
                   title,
                   style: TextStyle(
-                    color: isSelected ? color : AppColors.textPrimary,
+                    color: textColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
                   ),
@@ -417,8 +444,10 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
                 const SizedBox(height: 3),
                 Text(
                   desc,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: isSelected
+                        ? textColor.withValues(alpha: 0.85)
+                        : AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.3,
                     fontWeight: FontWeight.w500,
@@ -427,25 +456,24 @@ class _PracticeSetupScreenState extends ConsumerState<PracticeSetupScreen> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Container(
-            width: 22,
-            height: 22,
+            width: 24,
+            height: 24,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
+              color: isSelected ? color : Colors.transparent,
               border: Border.all(
                 color: isSelected ? color : const Color(0xFFCCCCCC),
                 width: 2.5,
               ),
             ),
             child: isSelected
-                ? Center(
-                    child: Container(
-                      width: 11,
-                      height: 11,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: color,
-                      ),
+                ? const Center(
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 14,
+                      color: Colors.white,
                     ),
                   )
                 : null,

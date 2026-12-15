@@ -25,20 +25,20 @@ class BodyLanguageLiveFeedback {
 
   const BodyLanguageLiveFeedback({
     this.personDetected = false,
-    this.postureStatus = 'Posisikan tubuh di depan kamera',
-    this.isPostureOpen = true,
-    this.gestureStatus = 'Siap mendeteksi gestur',
-    this.inStrikeZone = true,
-    this.stabilityStatus = 'Kuda-kuda stabil',
-    this.isAnchored = true,
-    this.eyeContactStatus = 'Kontak mata fokus',
-    this.hasEyeContact = true,
-    this.currentStrikeZoneRatio = 100.0,
+    this.postureStatus = 'Belum terdeteksi',
+    this.isPostureOpen = false,
+    this.gestureStatus = 'Menyesuaikan posisi',
+    this.inStrikeZone = false,
+    this.stabilityStatus = 'Belum terdeteksi',
+    this.isAnchored = false,
+    this.eyeContactStatus = 'Belum terdeteksi',
+    this.hasEyeContact = false,
+    this.currentStrikeZoneRatio = 0.0,
     this.strikeZoneNormalized,
     this.leftWristNormalized,
     this.rightWristNormalized,
-    this.primaryAlert = 'Siap Melacak Bahasa Tubuh',
-    this.primaryAlertColor = const Color(0xFF10B981),
+    this.primaryAlert = 'Letakkan HP sedikit lebih jauh agar wajah dan gerakan tanganmu terlihat jelas',
+    this.primaryAlertColor = const Color(0xFFF59E0B),
   });
 }
 
@@ -146,7 +146,7 @@ class BodyLanguageAnalyzer {
     if (_isClosed) return;
     _feedbackController.add(const BodyLanguageLiveFeedback(
       personDetected: false,
-      primaryAlert: 'Tubuh belum terdeteksi di kamera',
+      primaryAlert: 'Letakkan HP sedikit lebih jauh agar wajah & tanganmu terlihat',
       primaryAlertColor: Color(0xFFF59E0B),
     ));
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_theme.dart';
 
 class DuoCard extends StatefulWidget {
   final Widget child;
@@ -12,6 +13,8 @@ class DuoCard extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
   final bool isInteractive;
+  final bool isSelected;
+  final bool isDisabled;
 
   const DuoCard({
     super.key,
@@ -25,6 +28,8 @@ class DuoCard extends StatefulWidget {
     this.padding = const EdgeInsets.all(16.0),
     this.margin,
     this.isInteractive = true,
+    this.isSelected = false,
+    this.isDisabled = false,
   });
 
   @override
@@ -34,29 +39,41 @@ class DuoCard extends StatefulWidget {
 class _DuoCardState extends State<DuoCard> {
   bool _isPressed = false;
   bool _isHovered = false;
+  bool _isFocused = false;
 
   @override
   Widget build(BuildContext context) {
-    final canTap = widget.onTap != null && widget.isInteractive;
+    final canTap = widget.onTap != null && widget.isInteractive && !widget.isDisabled;
     final double bottomOffset = _isPressed ? 1.0 : 3.5;
     final double topOffset = _isPressed ? 2.5 : 0.0;
 
-    Color effectiveBg = widget.backgroundColor;
+    Color effectiveBg = widget.isDisabled ? AppColors.disabledBg : widget.backgroundColor;
     if (_isHovered && canTap && !_isPressed) {
-      effectiveBg = Color.lerp(widget.backgroundColor, const Color(0xFFF0F0F0), 0.3) ??
-          widget.backgroundColor;
+      effectiveBg = Color.lerp(effectiveBg, Colors.black, 0.03) ?? effectiveBg;
     }
+
+    Color effectiveBorder = widget.isDisabled
+        ? AppColors.disabledBorder
+        : (_isFocused ? AppColors.blue : widget.borderColor);
+    if (_isHovered && canTap && !widget.isSelected && !_isFocused) {
+      effectiveBorder = Color.lerp(effectiveBorder, Colors.black, 0.12) ?? effectiveBorder;
+    }
+
+    final Color effectiveBottomBorder = widget.isDisabled
+        ? AppColors.disabledBorder
+        : widget.bottomBorderColor;
 
     return Container(
       margin: widget.margin,
-      child: MouseRegion(
-        cursor: canTap ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onEnter: (_) {
-          if (mounted && canTap) setState(() => _isHovered = true);
+      child: FocusableActionDetector(
+        enabled: canTap,
+        onShowFocusHighlight: (focused) {
+          if (mounted) setState(() => _isFocused = focused);
         },
-        onExit: (_) {
-          if (mounted && _isHovered) setState(() => _isHovered = false);
+        onShowHoverHighlight: (hovered) {
+          if (mounted) setState(() => _isHovered = hovered);
         },
+        mouseCursor: canTap ? SystemMouseCursors.click : SystemMouseCursors.basic,
         child: GestureDetector(
           onTapDown: canTap
               ? (_) {
@@ -82,14 +99,14 @@ class _DuoCardState extends State<DuoCard> {
               color: effectiveBg,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               border: Border.all(
-                color: _isHovered && canTap
-                    ? Color.lerp(widget.borderColor, Colors.black, 0.15)!
-                    : widget.borderColor,
-                width: widget.borderWidth,
+                color: effectiveBorder,
+                width: widget.isSelected || _isFocused
+                    ? widget.borderWidth + 0.5
+                    : widget.borderWidth,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: widget.bottomBorderColor,
+                  color: effectiveBottomBorder,
                   offset: Offset(0, bottomOffset),
                   blurRadius: 0,
                 ),

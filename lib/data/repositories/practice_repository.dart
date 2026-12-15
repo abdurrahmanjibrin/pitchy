@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import '../../services/api/backend_api_service.dart';
 import '../datasources/local_database.dart';
 import '../models/challenge_evaluation.dart';
 import '../models/filler_stat.dart';
@@ -36,9 +38,13 @@ class ProgressDataPoint {
 
 class PracticeRepository {
   final LocalDatabase _localDb;
+  final BackendApiService _apiService;
 
-  PracticeRepository({LocalDatabase? localDb})
-      : _localDb = localDb ?? LocalDatabase.instance;
+  PracticeRepository({
+    LocalDatabase? localDb,
+    BackendApiService? apiService,
+  })  : _localDb = localDb ?? LocalDatabase.instance,
+        _apiService = apiService ?? const BackendApiService();
 
   Future<void> saveSession(PracticeSession session) async {
     final db = await _localDb.database;
@@ -67,6 +73,11 @@ class PracticeRepository {
         );
       }
     });
+
+    // Non-blocking background sync to FastAPI REST API (if configured)
+    if (_apiService.isConfigured) {
+      unawaited(_apiService.syncSession(session));
+    }
   }
 
   Future<PracticeSession?> getSessionById(String id) async {

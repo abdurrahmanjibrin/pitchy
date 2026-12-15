@@ -32,7 +32,7 @@ class DuoButton extends StatefulWidget {
     DuoButtonColor? color,
     DuoButtonColor? variant,
     this.isFullWidth = true,
-    this.height = 52.0,
+    this.height = 50.0,
     this.fontSize,
     this.isLoading = false,
     this.padding,
@@ -45,6 +45,7 @@ class DuoButton extends StatefulWidget {
 class _DuoButtonState extends State<DuoButton> {
   bool _isPressed = false;
   bool _isHovered = false;
+  bool _isFocused = false;
 
   (Color bg, Color borderBottom, Color textColor) _getColors() {
     switch (widget.color) {
@@ -68,7 +69,7 @@ class _DuoButtonState extends State<DuoButton> {
     final (bg, borderBottom, textColor) = _getColors();
     final isEnabled = widget.onPressed != null && !widget.isLoading;
 
-    Color bgColor = isEnabled ? bg : const Color(0xFFE5E5E5);
+    Color bgColor = isEnabled ? bg : AppColors.disabledBg;
     if (_isHovered && isEnabled && !_isPressed) {
       if (widget.color == DuoButtonColor.white) {
         bgColor = const Color(0xFFF7F7F7);
@@ -77,20 +78,21 @@ class _DuoButtonState extends State<DuoButton> {
       }
     }
 
-    final shadowColor = isEnabled ? borderBottom : const Color(0xFFCCCCCC);
-    final effectiveTextColor = isEnabled ? textColor : const Color(0xFFAFAFAF);
+    final shadowColor = isEnabled ? borderBottom : AppColors.disabledBorder;
+    final effectiveTextColor = isEnabled ? textColor : AppColors.disabledText;
 
     final double bottomOffset = _isPressed ? 1.0 : 4.0;
     final double topMargin = _isPressed ? 3.0 : 0.0;
 
-    return MouseRegion(
-      cursor: isEnabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      onEnter: (_) {
-        if (mounted && isEnabled) setState(() => _isHovered = true);
+    return FocusableActionDetector(
+      enabled: isEnabled,
+      onShowFocusHighlight: (focused) {
+        if (mounted) setState(() => _isFocused = focused);
       },
-      onExit: (_) {
-        if (mounted && _isHovered) setState(() => _isHovered = false);
+      onShowHoverHighlight: (hovered) {
+        if (mounted) setState(() => _isHovered = hovered);
       },
+      mouseCursor: isEnabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         onTapDown: isEnabled
             ? (_) {
@@ -112,15 +114,21 @@ class _DuoButtonState extends State<DuoButton> {
           curve: Curves.easeOut,
           margin: EdgeInsets.only(top: topMargin, bottom: 4.0 - bottomOffset),
           width: widget.isFullWidth ? double.infinity : null,
-          height: widget.height,
+          constraints: BoxConstraints(
+            minHeight: widget.height < AppTokens.buttonMinHeight
+                ? AppTokens.buttonMinHeight
+                : widget.height,
+          ),
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: widget.color == DuoButtonColor.white
-                  ? const Color(0xFFE5E5E5)
-                  : Colors.white.withValues(alpha: 0.20),
-              width: 1.5,
+              color: _isFocused
+                  ? AppColors.blue
+                  : (widget.color == DuoButtonColor.white
+                      ? const Color(0xFFE5E5E5)
+                      : Colors.white.withValues(alpha: 0.20)),
+              width: _isFocused ? 2.5 : 1.5,
             ),
             boxShadow: [
               BoxShadow(
@@ -130,7 +138,8 @@ class _DuoButtonState extends State<DuoButton> {
               ),
             ],
           ),
-          padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 14),
+          padding: widget.padding ??
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           alignment: Alignment.center,
           child: widget.isLoading
               ? SizedBox(
@@ -142,33 +151,34 @@ class _DuoButtonState extends State<DuoButton> {
                         AlwaysStoppedAnimation<Color>(effectiveTextColor),
                   ),
                 )
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.icon != null) ...[
-                        Icon(
-                          widget.icon,
-                          color: effectiveTextColor,
-                          size: (widget.fontSize ?? 15) + 3,
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(
+                        widget.icon,
+                        color: effectiveTextColor,
+                        size: (widget.fontSize ?? 14) + 4,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
                         widget.text,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           color: effectiveTextColor,
-                          fontSize: widget.fontSize ?? 15,
+                          fontSize: widget.fontSize ?? 14,
                           fontWeight: FontWeight.w900,
-                          letterSpacing: 0.5,
+                          letterSpacing: 0.4,
+                          height: 1.2,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
         ),
       ),
